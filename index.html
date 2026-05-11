@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROUCHITA</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Poppins', sans-serif;
+        overflow-x: hidden;
+        background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 40%, #98D8C8 100%);
+        min-height: 100vh;
+    }
+
+    .sky {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        background: linear-gradient(180deg, #60A5FA 0%, #93C5FD 40%, #BFDBFE 70%, #DBEAFE 100%);
+    }
+
+    .sun {
+        position: absolute;
+        top: 60px;
+        right: 10%;
+        width: 80px;
+        height: 80px;
+        background: radial-gradient(circle, #FDE047 0%, #FACC15 50%, #F59E0B 100%);
+        border-radius: 50%;
+        box-shadow: 0 0 60px rgba(253, 224, 71, 0.8), 0 0 120px rgba(253, 224, 71, 0.4);
+        animation: pulse 4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(253, 224, 71, 0.8), 0 0 120px rgba(253, 224, 71, 0.4); }
+        50% { transform: scale(1.05); box-shadow: 0 0 80px rgba(253, 224, 71, 0.9), 0 0 140px rgba(253, 224, 71, 0.5); }
+    }
+
+    .cloud {
+        position: absolute;
+        background: white;
+        border-radius: 100px;
+        opacity: 0.8;
+        animation: drift linear infinite;
+    }
+
+    .cloud::before, .cloud::after {
+        content: '';
+        position: absolute;
+        background: white;
+        border-radius: 100px;
+    }
+
+    .cloud1 {
+        width: 100px;
+        height: 40px;
+        top: 15%;
+        left: -100px;
+        animation-duration: 60s;
+    }
+    .cloud1::before {
+        width: 50px;
+        height: 50px;
+        top: -25px;
+        left: 15px;
+    }
+    .cloud1::after {
+        width: 60px;
+        height: 40px;
+        top: -15px;
+        right: 15px;
+    }
+
+    .cloud2 {
+        width: 80px;
+        height: 35px;
+        top: 25%;
+        left: -80px;
+        animation-duration: 80s;
+        animation-delay: 10s;
+    }
+    .cloud2::before {
+        width: 45px;
+        height: 45px;
+        top: -22px;
+        left: 10px;
+    }
+    .cloud2::after {
+        width: 50px;
+        height: 35px;
+        top: -12px;
+        right: 10px;
+    }
+
+    @keyframes drift {
+        from { left: -150px; }
+        to { left: 110%; }
+    }
+
+    .ground {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 25vh;
+        background: linear-gradient(180deg, #4ADE80 0%, #22C55E 50%, #16A34A 100%);
+        z-index: 1;
+    }
+
+    .grass {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+            repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    }
+
+    .garden {
+        position: relative;
+        z-index: 2;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 10vh;
+    }
+
+    .flower-container {
+        position: relative;
+        width: 120px;
+        height: 400px;
+        margin: 0 20px;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+        transform-origin: bottom center;
+    }
+
+    .flower-container:hover {
+        transform: scale(1.08) translateY(-5px);
+    }
+
+    .stem {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 8px;
+        background: linear-gradient(90deg, #166534 0%, #22C55E 50%, #166534 100%);
+        border-radius: 4px;
+        transform-origin: bottom center;
+        box-shadow: inset 0 0 3px rgba(0,0,0,0.2);
+    }
+
+    .stem-grow {
+        animation: stemGrow 2s ease-out forwards;
+    }
+
+    @keyframes stemGrow {
+        from { height: 0; }
+        to { height: var(--stem-height); }
+    }
+
+    .leaf {
+        position: absolute;
+        width: 35px;
+        height: 20px;
+        background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+        border-radius: 0 100% 0 100%;
+        transform-origin: left center;
+        opacity: 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .leaf-left {
+        left: 50%;
+        transform: translateX(-100%) rotate(-30deg);
+    }
+
+    .leaf-right {
+        left: 50%;
+        transform: rotate(30deg);
+        border-radius: 100% 0 100% 0;
+    }
+
+    .leaf-bloom {
+        animation: leafBloom 0.8s ease-out forwards;
+    }
+
+    @keyframes leafBloom {
+        0% { opacity: 0; transform: scale(0) rotate(var(--rotate)); }
+        100% { opacity: 1; transform: scale(1) rotate(var(--rotate)); }
+    }
+
+    .flower-head {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0;
+    }
+
+    .flower-bloom {
+        animation: flowerBloom 1.2s ease-out forwards;
+    }
+
+    @keyframes flowerBloom {
+        0% { opacity: 0; transform: translateX(-50%) scale(0) rotate(0deg); }
+        60% { opacity: 1; transform: translateX(-50%) scale(1.1) rotate(180deg); }
+        100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(360deg); }
+    }
+
+    .center {
+        position: absolute;
+        width: 35px;
+        height: 35px;
+        background: radial-gradient(circle, #92400E 0%, #B45309 50%, #451A03 100%);
+        border-radius: 50%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 10;
+        box-shadow: 0 0 10px rgba(146, 64, 14, 0.5), inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .petal {
+        position: absolute;
+        width: 28px;
+        height: 45px;
+        background: linear-gradient(180deg, #FEF08A 0%, #FDE047 40%, #FACC15 100%);
+        border-radius: 50% 50% 45% 45%;
+        top: 50%;
+        left: 50%;
+        transform-origin: center 60px;
+        box-shadow: 0 2px 8px rgba(250, 204, 21, 0.4), inset 0 -2px 4px rgba(0,0,0,0.1);
+    }
+
+    .flower-sway {
+        animation: sway 3s ease-in-out infinite;
+        transform-origin: bottom center;
+    }
+
+    @keyframes sway {
+        0%, 100% { transform: rotate(-2deg); }
+        50% { transform: rotate(2deg); }
+    }
+
+    .particle {
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        background: #FDE047;
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0;
+    }
+
+    @keyframes float {
+        0% {
+            opacity: 1;
+            transform: translate(0, 0) scale(1);
+        }
+        100% {
+            opacity: 0;
+            transform: translate(var(--tx), var(--ty)) scale(0);
+        }
+    }
+
+    .butterfly {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        z-index: 5;
+    }
+
+    .butterfly::before, .butterfly::after {
+        content: '';
+        position: absolute;
+        width: 12px;
+        height: 15px;
+        background: linear-gradient(135deg, #FB923C 0%, #F59E0B 100%);
+        border-radius: 50% 50% 0 50%;
+        opacity: 0.8;
+    }
+
+    .butterfly::before {
+        left: -6px;
+        transform: rotate(-30deg);
+        animation: flapLeft 0.3s ease-in-out infinite alternate;
+    }
+
+    .butterfly::after {
+        right: -6px;
+        transform: rotate(30deg) scaleX(-1);
+        animation: flapRight 0.3s ease-in-out infinite alternate;
+    }
+
+    @keyframes flapLeft {
+        from { transform: rotate(-30deg); }
+        to { transform: rotate(-50deg); }
+    }
+
+    @keyframes flapRight {
+        from { transform: rotate(30deg) scaleX(-1); }
+        to { transform: rotate(50deg) scaleX(-1); }
+    }
+
+    @keyframes flyPath {
+        0% { transform: translate(0, 0); }
+        25% { transform: translate(150px, -80px); }
+        50% { transform: translate(300px, -40px); }
+        75% { transform: translate(450px, -100px); }
+        100% { transform: translate(600px, -20px); }
+    }
+
+    .controls {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 100;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 20px 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        text-align: center;
+    }
+
+    .btn {
+        background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+        color: white;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        margin: 0 8px;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+    }
+
+    .btn:active {
+        transform: translateY(0);
+    }
+
+    .btn-ingresar {
+        background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+        box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-ingresar:hover {
+        box-shadow: 0 6px 20px rgba(34, 197, 94, 0.6);
+    }
+
+    /* Notita modal */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 200;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(5px);
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.5s ease;
+    }
+
+    .modal.activo {
+        display: flex;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .notita {
+        background: #FFF9C4;
+        padding: 40px;
+        border-radius: 5px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        max-width: 500px;
+        transform: rotate(-2deg);
+        position: relative;
+        animation: slideDown 0.6s ease-out;
+    }
+
+    .notita::before {
+        content: '';
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 20px;
+        background: rgba(255, 193, 7, 0.5);
+        border-radius: 2px;
+    }
+
+    @keyframes slideDown {
+        from { transform: translateY(-50px) rotate(-2deg); opacity: 0; }
+        to { transform: translateY(0) rotate(-2deg); opacity: 1; }
+    }
+
+    .notita h2 {
+        font-family: 'Poppins', sans-serif;
+        color: #F59E0B;
+        font-size: 1.8rem;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .notita p {
+        font-family: 'Poppins', sans-serif;
+        color: #78350F;
+        font-size: 1.1rem;
+        line-height: 1.8;
+        text-align: center;
+    }
+
+    .cerrar {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 28px;
+        color: #92400E;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .cerrar:hover {
+        color: #451A03;
+    }
+
+    @media (max-width: 768px) {
+        .controls {
+            padding: 15px 20px;
+            width: 90%;
+        }
+        .btn {
+            padding: 10px 20px;
+            font-size: 12px;
+            margin: 5px;
+        }
+        .flower-container {
+            width: 90px;
+            height: 300px;
+            margin: 0 10px;
+        }
+        .sun {
+            width: 60px;
+            height: 60px;
+            top: 40px;
+        }
+        .notita {
+            margin: 20px;
+            padding: 30px 25px;
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="sky">
+        <div class="sun"></div>
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+    </div>
+
+    <div class="ground">
+        <div class="grass"></div>
+    </div>
+
+    <div class="controls">
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">ROUCHITA</h1>
+        <p class="text-sm text-gray-600 mb-4">Toca el botón verde</p>
+        <div class="flex flex-wrap justify-center gap-2">
+            <button class="btn" onclick="bloomAllFlowers()">
+                <span>Florecer Todo</span>
+            </button>
+            <button class="btn btn-ingresar" onclick="abrirNotita()">
+                <span>Ingresar</span>
+            </button>
+            <button class="btn" onclick="addButterfly()">
+                <span>Mariposa</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="garden" id="garden"></div>
+
+    <!-- Modal Notita -->
+  <div class="modal" id="modalNotita">
+    <div class="notita">
+        <span class="cerrar" onclick="cerrarNotita()">&times;</span>
+
+        <!-- NOTA 1 -->
+        <div id="nota1">
+            <h2>Para ti, ROSARIOOO 💗</h2>
+            <p>
+                Eres como estas flores amarillas… no solo por lo hermosa,  
+    sino porque tienes esa luz que ilumina todo a tu alrededor 🌻  
+
+    <br><br>
+    Tu sonrisa tiene algo especial, algo que calma, que alegra…  
+    y que hace que todo se sienta más bonito cuando estás cerca ✨  
+
+    <br><br>
+    No es solo cómo te ves…  
+    es la forma en la que eres, la forma en la que brillas 💗
+            </p>
+            <button class="btn btn-ingresar mt-4" onclick="siguienteNota()">SIGUIENTE💌</button>
+        </div>
+
+        <!-- NOTA 2 -->
+        <div id="nota2Texto" style="display:none;">
+            <h2>Una cosita más... </h2>
+            <p>
+                A veces no sé cómo explicarlo…  
+    pero tienes una belleza que no es solo por fuera  
+
+    <br><br>
+    Es tu forma de ser, tu manera de hablar,  
+    esa energía tan bonita que tienes… 💫  
+
+    <br><br>
+    Y sin darte cuenta, haces que todo se sienta diferente…  
+    más tranquilo, más bonito… más especial 💗  
+
+    <br><br>
+    Y sí… todo esto lo hice pensando en ti
+            </p>
+
+            <div style="margin-top:15px;">
+                <button class="btn" onclick="volverNota()">⬅ Atrás</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+    <!-- Audio: Tus ojos beto cardenas  -->
+<iframe id="youtubePlayer" width="300" height="200"
+src=""
+allow="autoplay"></iframe>
+
+<script>
+    const garden = document.getElementById('garden');
+    const flowerCount = 5;
+    let flowers = [];
+    let musicaIniciada = false;
+
+    class Flower {
+        constructor(index) {
+            this.index = index;
+            this.isBloomed = false;
+            this.height = 180 + Math.random() * 120;
+            this.container = null;
+            this.create();
+        }
+
+        create() {
+            const container = document.createElement('div');
+            container.className = 'flower-container';
+            container.style.height = this.height + 100 + 'px';
+            
+            const stem = document.createElement('div');
+            stem.className = 'stem';
+            stem.style.setProperty('--stem-height', this.height + 'px');
+            stem.style.height = '0px';
+            container.appendChild(stem);
+
+            const leaf1 = document.createElement('div');
+            leaf1.className = 'leaf leaf-left';
+            leaf1.style.bottom = this.height * 0.3 + 'px';
+            leaf1.style.setProperty('--rotate', '-30deg');
+            container.appendChild(leaf1);
+
+            const leaf2 = document.createElement('div');
+            leaf2.className = 'leaf leaf-right';
+            leaf2.style.bottom = this.height * 0.6 + 'px';
+            leaf2.style.setProperty('--rotate', '30deg');
+            container.appendChild(leaf2);
+
+            const flowerHead = document.createElement('div');
+            flowerHead.className = 'flower-head';
+            flowerHead.style.bottom = this.height + 'px';
+
+            const petalCount = 8;
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                const angle = (360 / petalCount) * i;
+                petal.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translateY(-35px)`;
+                flowerHead.appendChild(petal);
+            }
+
+            const center = document.createElement('div');
+            center.className = 'center';
+            flowerHead.appendChild(center);
+
+            container.appendChild(flowerHead);
+            container.onclick = () => this.handleClick();
+
+            this.container = container;
+            this.stem = stem;
+            this.leaves = [leaf1, leaf2];
+            this.flowerHead = flowerHead;
+
+            garden.appendChild(container);
+        }
+
+        bloom() {
+            if (this.isBloomed) return;
+            this.isBloomed = true;
+
+            setTimeout(() => {
+                this.stem.classList.add('stem-grow');
+            }, this.index * 200);
+
+            setTimeout(() => {
+                this.leaves.forEach((leaf, i) => {
+                    setTimeout(() => {
+                        leaf.classList.add('leaf-bloom');
+                    }, i * 150);
+                });
+            }, 800 + this.index * 200);
+
+            setTimeout(() => {
+                this.flowerHead.classList.add('flower-bloom');
+                setTimeout(() => {
+                    this.container.classList.add('flower-sway');
+                }, 1200);
+            }, 1200 + this.index * 200);
+        }
+
+        releasePollen() {
+            if (!this.isBloomed) return;
+            
+            const rect = this.flowerHead.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 12; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = centerX + 'px';
+                    particle.style.top = centerY + 'px';
+                    
+                    const angle = (Math.PI * 2 * i) / 12;
+                    const distance = 50 + Math.random() * 50;
+                    const tx = Math.cos(angle) * distance;
+                    const ty = Math.sin(angle) * distance - 30;
+                    
+                    particle.style.setProperty('--tx', tx + 'px');
+                    particle.style.setProperty('--ty', ty + 'px');
+                    particle.style.animation = 'float 2s ease-out forwards';
+                    
+                    document.body.appendChild(particle);
+                    setTimeout(() => particle.remove(), 2000);
+                }, i * 50);
+            }
+        }
+
+        handleClick() {
+            if (!this.isBloomed) {
+                this.bloom();
+            } else {
+                this.releasePollen();
+            }
+        }
+
+        reset() {
+            this.isBloomed = false;
+            this.stem.classList.remove('stem-grow');
+            this.stem.style.height = '0px';
+            this.leaves.forEach(leaf => leaf.classList.remove('leaf-bloom'));
+            this.flowerHead.classList.remove('flower-bloom');
+            this.container.classList.remove('flower-sway');
+            void this.stem.offsetWidth;
+        }
+    }
+
+    function initGarden() {
+        garden.innerHTML = '';
+        flowers = [];
+        for (let i = 0; i < flowerCount; i++) {
+            flowers.push(new Flower(i));
+        }
+        setTimeout(() => bloomAllFlowers(), 500);
+    }
+
+    function bloomAllFlowers() {
+        flowers.forEach((flower, i) => {
+            setTimeout(() => flower.bloom(), i * 300);
+        });
+    }
+
+    function addButterfly() {
+        const butterfly = document.createElement('div');
+        butterfly.className = 'butterfly';
+        butterfly.style.bottom = 25 + Math.random() * 15 + 'vh';
+        butterfly.style.left = '-30px';
+        butterfly.style.animation = 'flyPath 8s ease-in-out forwards';
+        
+        garden.appendChild(butterfly);
+        setTimeout(() => butterfly.remove(), 8000);
+    }
+
+    function abrirNotita() {
+    document.getElementById('modalNotita').classList.add('activo');
+
+    let iframe = document.getElementById("youtubePlayer");
+
+    if (!musicaIniciada) {
+        iframe.src = "https://www.youtube.com/embed/C4tBsTWesQY?autoplay=1&mute=1";
+
+        setTimeout(() => {
+            iframe.src = "https://www.youtube.com/embed/C4tBsTWesQY?autoplay=1&mute=0";
+        }, 1500);
+
+        musicaIniciada = true;
+    }
+}
+
+    function cerrarNotita() {
+        document.getElementById('modalNotita').classList.remove('activo');
+    }
+
+    // Cerrar modal al hacer click fuera
+    window.onclick = function(event) {
+        const modal = document.getElementById('modalNotita');
+        if (event.target == modal) {
+            cerrarNotita();
+        }
+    }
+
+    window.addEventListener('load', () => {
+        initGarden();
+        lucide.createIcons();
+    });
+
+    setInterval(() => {
+        if (Math.random() > 0.7) addButterfly();
+    }, 5000);
+    function mostrarMensaje() {
+    document.getElementById('mensajeAriana').classList.remove('hidden');
+
+    let iframe = document.getElementById("youtubePlayer");
+
+    iframe.src = "https://www.youtube.com/embed/C4tBsTWesQY?autoplay=1&mute=1";
+
+    setTimeout(() => {
+        iframe.src = "https://www.youtube.com/embed/C4tBsTWesQY?autoplay=1&mute=0";
+    }, 1500);
+
+    iniciarSincronizacion();
+}
+function siguienteNota() {
+    document.getElementById("nota1").style.display = "none";
+    document.getElementById("nota2Texto").style.display = "block";
+}
+
+function volverNota() {
+    document.getElementById("nota1").style.display = "block";
+    document.getElementById("nota2Texto").style.display = "none";
+}
+</script>
+</body>
+</html>
